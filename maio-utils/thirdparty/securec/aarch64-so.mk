@@ -1,8 +1,5 @@
 TARGET := libsecurec.so
 
-CC := aarch64-linux-gnu-gcc
-LD := aarch64-linux-gnu-ld
-
 SRC_PATH := ./src
 SRCS := $(wildcard $(SRC_PATH)/*.c)
 

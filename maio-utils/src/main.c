@@ -56,6 +56,10 @@ static void dev_monitor(int dfd)
 			return;
 		}
 		if (ret == 0 || !(pfd.revents & POLLIN)) {
+			if (pfd.revents & POLLERR) {
+				log_info("received umount event, exiting");
+				return;
+			}
 			log_error("poll events error, ret:%d, revents:%x\n", ret, pfd.revents);
 			continue;
 		}

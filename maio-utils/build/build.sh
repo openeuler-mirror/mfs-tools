@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 LOCAL_PATH="$(readlink -e "$(dirname "$0")")"
 PRJ_PATH="$(readlink -e "${LOCAL_PATH}/..")"
@@ -10,7 +11,7 @@ ARCH=$(uname -m)
 function build_zlog() {
 	local zlog_dir=${THIRD_SUB}/zlog
 	local build_path=${zlog_dir}/build
-	mkdir ${build_path}
+	mkdir -p "${build_path}"
 	mkdir -p ${Lib_PATH}/zlog
 	cd ${zlog_dir}
 	make PREFIX=`pwd`/build/zlog
@@ -61,7 +62,7 @@ function prepare_thirdparty() {
 	build_securec
 
 	# remove so files for static library linking
-	find ${Lib_PATH} -name '*.so*' | xargs rm -f
+	find "${Lib_PATH}" ! -type d -name '*.so*' -delete
 }
 
 function build_program() {

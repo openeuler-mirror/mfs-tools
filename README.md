@@ -101,7 +101,7 @@ Mount options:
 
 ```
 # directory that contains the files to be prefetched
-export MODEL_WEIGHT_DIR=/mnt/mfs
+export MODEL_WEIGHT_DIR=/data/mfs/Qwen3-8B
 
 cd maio-utils/build
 ./bin/maio-utils -m /mnt/mfs -s ../test/strategy_prefetch.so

@@ -114,21 +114,16 @@ Once started, `maio-utils` opens `/dev/mfsN` (N matches the mounted filesystem, 
 
 ### Step 4: Read files
 
-Simply read the files under the mount point from any application, e.g.:
+Simply read the files under the mount point from any application. The ready-made test script [scripts/test_load_model.sh](scripts/test_load_model.sh) drops the page cache, reads the model weight files sequentially with `dd` and prints the elapsed time:
 
 ```
-for i in `seq 1 5`; do
-{
-	fname=${MODELDIR}/model-0000$i-of-00005.safetensors
-	dd if=$fname of=/dev/null bs=1M
-}
-done
+# edit MODELDIR in the script to your model directory first, e.g. /mnt/mfs/Qwen3-8B
+sudo bash scripts/test_load_model.sh
 ```
-See the [scripts/test_load_model.sh](scripts/test_load_model.sh) for the full test script.
 
 The first read/open triggers the prefetch strategy: the remaining files under `MODEL_WEIGHT_DIR` are read into the page cache in the background, so subsequent reads are served from memory instead of the device.
 
-To verify the effect, compare the device read rate while the application reads each file, e.g. with `iostat -x 1 <dev>`, or inspect the page-cache residency of a file with `vmtouch <file>`.
+To verify the effect, compare the device read rate while the application reads each file, e.g. with `iostat -x 1 <dev>`, or inspect the page-cache residency of a file with `vmtouch <file>`. For the end-to-end model loading test inside vLLM, see [Model loading test](scripts/MODEL_LOAD_TEST.md).
 
 ### Step 5: Stop
 
@@ -138,20 +133,6 @@ Exit `maio-utils` (e.g. `Ctrl+C`) **before** unmounting, because the MFS module 
 umount /mnt/mfs
 ```
 
-## 4. Test data
+## 4. Model loading test
 
-The following measurement demonstrates the benefit of the prefetch strategy.
-
-Test environment:
-
-- Kernel: 6.6.0
-- CPU: Kunpeng 920
-- storage: 20GB `brd` RAM disk (`modprobe brd rd_nr=1 rd_size=20971520`), MFS mounted in `local` mode on top of it
-- workload: loading the **Qwen3-8B** model weight files from the MFS mount point
-
-| scenario                    | model load time |
-| --------------------------- | --------------- |
-| without prefetch strategy   | \~6s            |
-| with `strategy_prefetch.so` | **\~3s**        |
-
-The prefetch strategy cut the Qwen3-8B model load time roughly in half: the weight files are read into the page cache in the background while the first files are being loaded, so the rest of the model loading is served from memory.
+The model loading test guide (sequential `dd` read test and end-to-end vLLM test) and the measurement data are documented in [scripts/MODEL_LOAD_TEST.md](scripts/MODEL_LOAD_TEST.md). Highlights: with the prefetch strategy, the Qwen3-8B load time drops from ~6s to ~3s on a 20GB brd RAM disk, and the Qwen-32B vLLM model loading drops from ~35s to ~11s (~3x speed-up) on a Samsung SSD 990 EVO Plus NVMe SSD.

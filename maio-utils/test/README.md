@@ -15,6 +15,9 @@ A tools using maio-util to generate the io trace.
 - strategy_replay
 A strategy to replay the io trace.
 
+- strategy_user
+A strategy to demonstrate user-managed page cache policy.
+
 ### How to build
 
 Using `make -j` to build the libraries.
